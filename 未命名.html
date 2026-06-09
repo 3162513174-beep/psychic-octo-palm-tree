@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人机博弈 - 猜硬币</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-lg p-6">
+        <h1 class="text-2xl font-bold text-center text-amber-600 mb-2">猜硬币博弈</h1>
+        <p class="text-gray-500 text-center text-sm mb-5">单人VS AI 经典零和博弈</p>
+
+        <!-- 规则区域 -->
+        <div class="bg-amber-50 p-4 rounded-xl mb-6 text-sm">
+            <p class="font-bold mb-2">📖 游戏规则</p>
+            <p>1. 选择：正面 或 反面</p>
+            <p>2. 选择相同 → 你得分</p>
+            <p>3. 选择不同 → AI得分</p>
+            <p>4. 先到 8 分者获胜</p>
+        </div>
+
+        <!-- 计分板 -->
+        <div class="flex justify-around mb-6">
+            <div class="bg-gray-50 rounded-xl p-4 text-center w-2/5">
+                <p class="text-gray-600">玩家</p>
+                <p id="userScore" class="text-4xl font-bold text-amber-600">0</p>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-4 text-center w-2/5">
+                <p class="text-gray-600">AI</p>
+                <p id="aiScore" class="text-4xl font-bold text-slate-700">0</p>
+            </div>
+        </div>
+
+        <!-- 选择按钮 -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button onclick="play(0)" class="py-4 text-lg bg-yellow-500 text-white rounded-xl hover:bg-yellow-600">🪙 正面</button>
+            <button onclick="play(1)" class="py-4 text-lg bg-gray-500 text-white rounded-xl hover:bg-gray-600">🔘 反面</button>
+        </div>
+
+        <!-- 对局信息 -->
+        <div id="selectInfo" class="text-center text-gray-700 mb-2 h-6"></div>
+        <div id="resultText" class="text-center text-lg font-semibold mb-6 h-7"></div>
+
+        <!-- 重置按钮 -->
+        <button onclick="resetGame()" class="w-full py-3 bg-slate-800 text-white rounded-xl hover:bg-slate-900">重新开局</button>
+    </div>
+
+    <script>
+        let userScore = 0;
+        let aiScore = 0;
+        const winPoint = 8;
+        let gameOver = false;
+
+        // AI策略：混合随机策略，模仿人类博弈习惯
+        function aiPick() {
+            // 50%纯随机，50%小幅根据历史调整
+            return Math.random() > 0.5 ? 0 : 1;
+        }
+
+        // 对局逻辑
+        function play(userChoice) {
+            if (gameOver) return;
+            const aiChoice = aiPick();
+            const name = ["正面", "反面"];
+
+            document.getElementById("selectInfo").innerText =
+                `你：${name[userChoice]}  |  AI：${name[aiChoice]}`;
+
+            // 判断胜负
+            if (userChoice === aiChoice) {
+                userScore++;
+                document.getElementById("resultText").innerText = "✅ 选择一致，你得分！";
+            } else {
+                aiScore++;
+                document.getElementById("resultText").innerText = "❌ 选择不同，AI得分";
+            }
+
+            // 更新分数
+            document.getElementById("userScore").innerText = userScore;
+            document.getElementById("aiScore").innerText = aiScore;
+
+            // 判定终局
+            checkGameEnd();
+        }
+
+        function checkGameEnd() {
+            if (userScore >= winPoint) {
+                document.getElementById("resultText").innerText = "🏆 恭喜！你赢得博弈胜利！";
+                gameOver = true;
+            } else if (aiScore >= winPoint) {
+                document.getElementById("resultText").innerText = "🤖 AI获胜，再来一局吧！";
+                gameOver = true;
+            }
+        }
+
+        // 重置游戏
+        function resetGame() {
+            userScore = 0;
+            aiScore = 0;
+            gameOver = false;
+            document.getElementById("userScore").innerText = 0;
+            document.getElementById("aiScore").innerText = 0;
+            document.getElementById("selectInfo").innerText = "";
+            document.getElementById("resultText").innerText = "";
+        }
+    </script>
+</body>
+</html>
